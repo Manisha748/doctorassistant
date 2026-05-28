@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Add Prescription</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        .required {
+            color: red;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        .back-btn {
+            background: #6c757d;
+            margin-bottom: 20px;
+        }
+        .checkbox-group {
+            margin: 10px 0;
+        }
+        .checkbox-group label {
+            display: inline-block;
+            margin-right: 15px;
+            font-weight: normal;
+        }
+        .checkbox-group input {
+            width: auto;
+            margin-right: 5px;
+        }
+        .message {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .success {
+            background: #efe;
+            color: green;
+        }
+        .error {
+            background: #fee;
+            color: red;
+        }
+        .info {
+            background: #e3f2fd;
+            color: #2196f3;
+        }
+        small {
+            display: block;
+            color: #666;
+            font-size: 11px;
+            margin-top: 3px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <button class="back-btn" onclick="location.href='../dashboard.html'">← Back to Dashboard</button>
+    
+    <h2>💊 Add Prescription</h2>
+    
+    <div class="form-group">
+        <label>Patient ID <span class="required">*</span></label>
+        <input id="patient_id" placeholder="Enter Patient UUID">
+        <small>You can find Patient ID from the Patients list</small>
+    </div>
+    
+    <div class="form-group">
+        <label>Patient Name <span class="required">*</span></label>
+        <input id="patient_name" placeholder="Search or enter patient name">
+        <small>Start typing patient name to search</small>
+    </div>
+    
+    <div class="form-group">
+        <label>Drug Name <span class="required">*</span></label>
+        <input id="drug_name" placeholder="e.g., Paracetamol, Amoxicillin">
+    </div>
+    
+    <div class="form-group">
+        <label>Drug Type</label>
+        <select id="drug_type">
+            <option value="">Select Type (Optional)</option>
+            <option value="Tablet">Tablet</option>
+            <option value="Capsule">Capsule</option>
+            <option value="Syrup">Syrup</option>
+            <option value="Injection">Injection</option>
+            <option value="Cream">Cream</option>
+            <option value="Drops">Drops</option>
+        </select>
+    </div>
+    
+    <div class="form-group">
+        <label>Dosage <span class="required">*</span></label>
+        <input id="dosage" placeholder="e.g., 500mg, 10ml, 2tablet">
+        <small>Format: number + unit (mg/g/ml/tablet/capsule)</small>
+    </div>
+    
+    <div class="form-group">
+        <label>Duration <span class="required">*</span></label>
+        <input id="duration" placeholder="e.g., 5 days, 2 weeks">
+        <small>Format: number + days/weeks</small>
+    </div>
+    
+    <div class="form-group">
+        <label>Method <span class="required">*</span></label>
+        <select id="method">
+            <option value="">Select Method</option>
+            <option value="Oral">Oral</option>
+            <option value="Topical">Topical</option>
+            <option value="Intravenous">Intravenous</option>
+            <option value="Intramuscular">Intramuscular</option>
+            <option value="Subcutaneous">Subcutaneous</option>
+        </select>
+    </div>
+    
+    <div class="form-group">
+        <label>Quantity <span class="required">*</span></label>
+        <input id="quantity" type="number" placeholder="Number of tablets/units">
+    </div>
+    
+    <div class="form-group">
+        <label>Unit <span class="required">*</span></label>
+        <select id="unit">
+            <option value="">Select Unit</option>
+            <option value="Tablet">Tablet</option>
+            <option value="Capsule">Capsule</option>
+            <option value="ml">ml</option>
+            <option value="mg">mg</option>
+            <option value="g">g</option>
+            <option value="Injection">Injection</option>
+            <option value="Cream">Cream</option>
+            <option value="Ointment">Ointment</option>
+        </select>
+    </div>
+    
+    <div class="checkbox-group">
+        <label>Time of Day:</label>
+        <label><input type="checkbox" class="time-checkbox" value="Morning"> Morning</label>
+        <label><input type="checkbox" class="time-checkbox" value="Afternoon"> Afternoon</label>
+        <label><input type="checkbox" class="time-checkbox" value="Evening"> Evening</label>
+        <label><input type="checkbox" class="time-checkbox" value="Night"> Night</label>
+    </div>
+    
+    <div class="form-group">
+        <label>Notes</label>
+        <textarea id="notes" rows="3" placeholder="Additional instructions (Optional)"></textarea>
+    </div>
+    
+    <button onclick="savePrescription()">💾 Save Prescription</button>
+    
+    <div id="message" class="message"></div>
+</div>
+
+<script>
+const CONFIG = {
+    BASE_URL: "http://localhost:8000"
+};
+
+// Search patients by name (to help get patient ID)
+async function searchPatientsByName() {
+    const token = localStorage.getItem("token");
+    const patientNameInput = document.getElementById("patient_name");
+    const query = patientNameInput.value.trim();
+    
+    if (query.length < 2) return;
+    
+    try {
+        const response = await fetch(`${CONFIG.BASE_URL}/patients/`, {
+            headers: {
+                "Authorization": `Bearer ${token}`
+            }
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok && data.length > 0) {
+            // Find matching patient
+            const matched = data.find(p => 
+                p.first_name.toLowerCase().includes(query.toLowerCase()) ||
+                p.last_name.toLowerCase().includes(query.toLowerCase())
+            );
+            
+            if (matched) {
+                document.getElementById("patient_id").value = matched.id;
+                showMessage(`✅ Patient found: ${matched.first_name} ${matched.last_name}`, "info");
+            }
+        }
+    } catch (error) {
+        console.error("Search error:", error);
+    }
+}
+
+// Auto-search as user types
+let searchTimeout;
+document.getElementById("patient_name").addEventListener("input", function() {
+    clearTimeout(searchTimeout);
+    searchTimeout = setTimeout(() => searchPatientsByName(), 500);
+});
+
+function validateForm() {
+    const errors = [];
+    
+    // Check Patient ID
+    const patientId = document.getElementById("patient_id").value.trim();
+    if (!patientId) {
+        errors.push("Patient ID is required (search by patient name)");
+    }
+    
+    // Check Patient Name
+    const patientName = document.getElementById("patient_name").value.trim();
+    if (!patientName) {
+        errors.push("Patient Name is required");
+    }
+    
+    // Check Drug Name
+    const drugName = document.getElementById("drug_name").value.trim();
+    if (!drugName) {
+        errors.push("Drug Name is required");
+    }
+    
+    // Check Dosage format
+    const dosage = document.getElementById("dosage").value.trim();
+    if (!dosage) {
+        errors.push("Dosage is required (e.g., 500mg)");
+    } else {
+        const dosagePattern = /^\d+(\.\d+)?\s*(mg|g|ml|tablet|capsule)$/i;
+        if (!dosagePattern.test(dosage)) {
+            errors.push("Dosage format: number + unit (e.g., 500mg, 10ml, 2tablet)");
+        }
+    }
+    
+    // Check Duration format
+    const duration = document.getElementById("duration").value.trim();
+    if (!duration) {
+        errors.push("Duration is required (e.g., 5 days)");
+    } else {
+        const durationPattern = /^\d+\s*(days?|weeks?)$/i;
+        if (!durationPattern.test(duration)) {
+            errors.push("Duration format: number + days/weeks (e.g., 5 days, 2 weeks)");
+        }
+    }
+    
+    // Check Method
+    const method = document.getElementById("method").value;
+    if (!method) {
+        errors.push("Method is required");
+    }
+    
+    // Check Quantity
+    const quantity = document.getElementById("quantity").value;
+    if (!quantity) {
+        errors.push("Quantity is required");
+    } else if (parseInt(quantity) <= 0) {
+        errors.push("Quantity must be greater than 0");
+    }
+    
+    // Check Unit
+    const unit = document.getElementById("unit").value;
+    if (!unit) {
+        errors.push("Unit is required");
+    }
+    
+    return errors;
+}
+
+async function savePrescription() {
+    const token = localStorage.getItem("token");
+    
+    if (!token) {
+        showMessage("Please login first!", "error");
+        setTimeout(() => { window.location.href = "../index.html"; }, 1500);
+        return;
+    }
+    
+    // Validate form
+    const errors = validateForm();
+    if (errors.length > 0) {
+        showMessage("❌ Please fix the following:\n• " + errors.join("\n• "), "error");
+        return;
+    }
+    
+    // Get selected times
+    const times = [];
+    document.querySelectorAll('.time-checkbox:checked').forEach(cb => {
+        times.push(cb.value);
+    });
+    
+    const prescriptionData = {
+        patient_id: document.getElementById("patient_id").value.trim(),
+        drug_name: document.getElementById("drug_name").value.trim(),
+        drug_type: document.getElementById("drug_type").value || null,
+        dosage: document.getElementById("dosage").value.trim(),
+        duration: document.getElementById("duration").value.trim(),
+        method: document.getElementById("method").value,
+        quantity: document.getElementById("quantity").value,
+        unit: document.getElementById("unit").value,
+        time_of_day: times,
+        notes: document.getElementById("notes").value.trim() || null
+    };
+    
+    showMessage("Saving prescription...", "info");
+    
+    try {
+        const response = await fetch(`${CONFIG.BASE_URL}/prescriptions/`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`
+            },
+            body: JSON.stringify(prescriptionData)
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+            showMessage(`✅ Prescription saved for ${prescriptionData.drug_name}!`, "success");
+            // Clear form
+            document.getElementById("patient_id").value = "";
+            document.getElementById("patient_name").value = "";
+            document.getElementById("drug_name").value = "";
+            document.getElementById("drug_type").value = "";
+            document.getElementById("dosage").value = "";
+            document.getElementById("duration").value = "";
+            document.getElementById("method").value = "";
+            document.getElementById("quantity").value = "";
+            document.getElementById("unit").value = "";
+            document.getElementById("notes").value = "";
+            document.querySelectorAll('.time-checkbox').forEach(cb => cb.checked = false);
+        } else {
+            showMessage("❌ Error: " + (data.detail || "Failed to save prescription"), "error");
+        }
+    } catch (error) {
+        showMessage("❌ Network error! Make sure backend is running on port 8000", "error");
+    }
+}
+
+function showMessage(msg, type) {
+    const msgDiv = document.getElementById("message");
+    msgDiv.textContent = msg;
+    msgDiv.className = `message ${type}`;
+    setTimeout(() => {
+        msgDiv.className = "message";
+        msgDiv.textContent = "";
+    }, 5000);
+}
+</script>
+
+</body>
+</html>

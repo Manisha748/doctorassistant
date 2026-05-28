@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Add Patient</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        .required {
+            color: red;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        .back-btn {
+            background: #6c757d;
+            margin-bottom: 20px;
+        }
+        .message {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .success {
+            background: #efe;
+            color: green;
+        }
+        .error {
+            background: #fee;
+            color: red;
+        }
+        .info {
+            background: #e3f2fd;
+            color: #2196f3;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <button class="back-btn" onclick="location.href='../dashboard.html'">← Back to Dashboard</button>
+    
+    <h2>👤 Add New Patient</h2>
+    
+    <div class="form-group">
+        <label>First Name <span class="required">*</span></label>
+        <input id="first_name" placeholder="First Name">
+    </div>
+    
+    <div class="form-group">
+        <label>Last Name <span class="required">*</span></label>
+        <input id="last_name" placeholder="Last Name">
+    </div>
+    
+    <div class="form-group">
+        <label>Date of Birth <span class="required">*</span></label>
+        <input id="dob" type="date">
+    </div>
+    
+    <div class="form-group">
+        <label>Age</label>
+        <input id="age" type="number" placeholder="Age (auto-calculated from DOB)">
+        <small style="color: #666; font-size: 12px;">Age will be calculated automatically from Date of Birth</small>
+    </div>
+    
+    <div class="form-group">
+        <label>Gender <span class="required">*</span></label>
+        <select id="gender">
+            <option value="">Select Gender</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+        </select>
+    </div>
+    
+    <div class="form-group">
+        <label>Mobile Number <span class="required">*</span></label>
+        <input id="mobile_number" type="tel" placeholder="10-digit mobile number" maxlength="10" pattern="[0-9]{10}">
+    </div>
+    
+    <div class="form-group">
+        <label>Address <span class="required">*</span></label>
+        <textarea id="address" rows="2" placeholder="Full address"></textarea>
+    </div>
+    
+    <div class="form-group">
+        <label>Emergency Contact <span class="required">*</span></label>
+        <input id="emergency_contact" type="tel" placeholder="10-digit emergency contact number" maxlength="10" pattern="[0-9]{10}">
+    </div>
+    
+    <button onclick="savePatient()">💾 Save Patient</button>
+    
+    <div id="message" class="message"></div>
+</div>
+
+<script>
+const CONFIG = {
+    BASE_URL: "http://localhost:8000"
+};
+
+function validateForm() {
+    const errors = [];
+    
+    // Check First Name
+    const firstName = document.getElementById("first_name").value.trim();
+    if (!firstName) {
+        errors.push("First Name is required");
+    }
+    
+    // Check Last Name
+    const lastName = document.getElementById("last_name").value.trim();
+    if (!lastName) {
+        errors.push("Last Name is required");
+    }
+    
+    // Check Date of Birth
+    const dob = document.getElementById("dob").value;
+    if (!dob) {
+        errors.push("Date of Birth is required");
+    } else {
+        // Validate DOB is not in future
+        const dobDate = new Date(dob);
+        const today = new Date();
+        if (dobDate > today) {
+            errors.push("Date of Birth cannot be in the future");
+        }
+    }
+    
+    // Check Gender
+    const gender = document.getElementById("gender").value;
+    if (!gender) {
+        errors.push("Gender is required");
+    }
+    
+    // Check Mobile Number
+    const mobile = document.getElementById("mobile_number").value.trim();
+    if (!mobile) {
+        errors.push("Mobile Number is required");
+    } else if (!/^\d{10}$/.test(mobile)) {
+        errors.push("Mobile Number must be exactly 10 digits");
+    }
+    
+    // Check Address
+    const address = document.getElementById("address").value.trim();
+    if (!address) {
+        errors.push("Address is required");
+    }
+    
+    // Check Emergency Contact
+    const emergency = document.getElementById("emergency_contact").value.trim();
+    if (!emergency) {
+        errors.push("Emergency Contact is required");
+    } else if (!/^\d{10}$/.test(emergency)) {
+        errors.push("Emergency Contact must be exactly 10 digits");
+    }
+    
+    return errors;
+}
+
+function calculateAgeFromDOB(dob) {
+    if (!dob) return null;
+    const birthDate = new Date(dob);
+    const today = new Date();
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const monthDiff = today.getMonth() - birthDate.getMonth();
+    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+        age--;
+    }
+    return age;
+}
+
+// Auto-calculate age when DOB changes
+document.getElementById("dob").addEventListener("change", function() {
+    const dob = this.value;
+    if (dob) {
+        const age = calculateAgeFromDOB(dob);
+        if (age !== null) {
+            document.getElementById("age").value = age;
+        }
+    }
+});
+
+async function savePatient() {
+    const token = localStorage.getItem("token");
+    
+    if (!token) {
+        showMessage("Please login first!", "error");
+        setTimeout(() => { window.location.href = "../index.html"; }, 1500);
+        return;
+    }
+    
+    // Validate form
+    const errors = validateForm();
+    if (errors.length > 0) {
+        showMessage("❌ Please fix the following:\n• " + errors.join("\n• "), "error");
+        return;
+    }
+    
+    // Get DOB and calculate age
+    const dob = document.getElementById("dob").value;
+    const calculatedAge = calculateAgeFromDOB(dob);
+    
+    const patientData = {
+        first_name: document.getElementById("first_name").value.trim(),
+        last_name: document.getElementById("last_name").value.trim(),
+        dob: dob,
+        age: calculatedAge,
+        gender: document.getElementById("gender").value,
+        mobile_number: document.getElementById("mobile_number").value.trim(),
+        address: document.getElementById("address").value.trim(),
+        emergency_contact: document.getElementById("emergency_contact").value.trim()
+    };
+    
+    showMessage("Saving patient...", "info");
+    
+    try {
+        const response = await fetch(`${CONFIG.BASE_URL}/patients/`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`
+            },
+            body: JSON.stringify(patientData)
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+            showMessage(`✅ Patient ${patientData.first_name} ${patientData.last_name} saved successfully! Age: ${calculatedAge}`, "success");
+            // Clear form
+            document.getElementById("first_name").value = "";
+            document.getElementById("last_name").value = "";
+            document.getElementById("dob").value = "";
+            document.getElementById("age").value = "";
+            document.getElementById("gender").value = "";
+            document.getElementById("mobile_number").value = "";
+            document.getElementById("address").value = "";
+            document.getElementById("emergency_contact").value = "";
+        } else {
+            showMessage("❌ Error: " + (data.detail || "Failed to save patient"), "error");
+        }
+    } catch (error) {
+        showMessage("❌ Network error! Make sure backend is running on port 8000", "error");
+    }
+}
+
+function showMessage(msg, type) {
+    const msgDiv = document.getElementById("message");
+    msgDiv.textContent = msg;
+    msgDiv.className = `message ${type}`;
+    setTimeout(() => {
+        msgDiv.className = "message";
+        msgDiv.textContent = "";
+    }, 5000);
+}
+</script>
+
+</body>
+</html>

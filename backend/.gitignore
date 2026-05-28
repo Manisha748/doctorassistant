@@ -1,0 +1,35 @@
+# Python-generated files
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Build files
+build/
+dist/
+wheels/
+*.egg-info/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment variables
+.env
+
+# VS Code
+.vscode/
+
+# Testing cache
+.pytest_cache/
+
+# Logs
+*.log
+
+# Database files
+*.db
+
+# OS files
+.DS_Store
+Thumbs.db

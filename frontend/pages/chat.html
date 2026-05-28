@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>AI Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .chat-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .chat-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        .chat-header p {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+        .chat-messages {
+            height: 500px;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+        }
+        .bot-message {
+            justify-content: flex-start;
+        }
+        .user-message {
+            justify-content: flex-end;
+        }
+        .message-content {
+            max-width: 70%;
+            padding: 10px 15px;
+            border-radius: 15px;
+            font-size: 14px;
+            white-space: pre-wrap;
+        }
+        .bot-message .message-content {
+            background: white;
+            color: #333;
+            border: 1px solid #ddd;
+        }
+        .user-message .message-content {
+            background: #667eea;
+            color: white;
+        }
+        .chat-input {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #ddd;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .chat-input input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            outline: none;
+            font-size: 14px;
+        }
+        .chat-input button {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+        .mic-btn {
+            background: #dc3545;
+            padding: 10px 15px;
+            font-size: 16px;
+        }
+        .mic-btn.recording {
+            background: #28a745;
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .listening-text {
+            font-size: 12px;
+            color: #28a745;
+            text-align: center;
+            padding: 10px;
+            background: #e8f5e9;
+            margin: 0 20px 20px 20px;
+            border-radius: 10px;
+        }
+        .back-btn {
+            background: #6c757d;
+            margin: 10px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            color: white;
+        }
+        .options {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        .option-btn {
+            padding: 8px 15px;
+            background: #e0e0e0;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .option-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+<div style="max-width: 800px; margin: 0 auto;">
+    <button class="back-btn" onclick="location.href='../dashboard.html'">← Back to Dashboard</button>
+</div>
+
+<div class="chat-container">
+    <div class="chat-header">
+        <h3>🤖 Doctor AI Assistant</h3>
+        <p>🎤 Click mic to start listening - Click again to stop</p>
+        <p style="font-size: 11px; margin-top: 5px;">✅ Microphone stays ON until you click stop</p>
+    </div>
+    
+    <div class="chat-messages" id="chatMessages">
+        <div class="message bot-message">
+            <div class="message-content">
+                Hello! I'm your AI medical assistant. Try these commands:<br><br>
+                • "Add patient John Doe age 30 male mobile 9876543210"<br>
+                • "Show my patients"<br>
+                • "Statistics"<br><br>
+                <div class="options">
+                    <button class="option-btn" onclick="sendQuickMessage('Add patient John Doe age 30 male mobile 9876543210')">➕ Add Patient</button>
+                    <button class="option-btn" onclick="sendQuickMessage('Show my patients')">📋 View Patients</button>
+                    <button class="option-btn" onclick="sendQuickMessage('Statistics')">📊 Statistics</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="chat-input">
+        <input type="text" id="chatInput" placeholder="Type your message or click mic to speak..." onkeypress="if(event.key==='Enter') sendMessage()">
+        <button id="micBtn" class="mic-btn" onclick="toggleListening()">🎤</button>
+        <button onclick="sendMessage()">Send</button>
+    </div>
+    <div id="listeningStatus" class="listening-text" style="display: none;">
+        🔴 LISTENING... Speak now
+    </div>
+</div>
+
+<script>
+const CONFIG = {
+    BASE_URL: "http://localhost:8000"
+};
+
+// ============ WEB SPEECH API - SIMPLE WORKING VERSION ============
+let recognition = null;
+let isListening = false;
+
+function initRecognition() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+        addMessage("bot", "⚠️ Voice input not supported. Please use Chrome or Edge.");
+        return null;
+    }
+    
+    const recog = new SpeechRecognition();
+    recog.continuous = true;
+    recog.interimResults = true;
+    recog.lang = 'en-US';
+    
+    recog.onstart = function() {
+        isListening = true;
+        document.getElementById("micBtn").textContent = "⏹️";
+        document.getElementById("micBtn").classList.add("recording");
+        document.getElementById("listeningStatus").style.display = "block";
+        console.log("🎤 Listening started");
+    };
+    
+    recog.onend = function() {
+        isListening = false;
+        document.getElementById("micBtn").textContent = "🎤";
+        document.getElementById("micBtn").classList.remove("recording");
+        document.getElementById("listeningStatus").style.display = "none";
+        console.log("🎤 Listening stopped");
+    };
+    
+    recog.onresult = function(event) {
+        let text = '';
+        for (let i = 0; i < event.results.length; i++) {
+            text += event.results[i][0].transcript;
+        }
+        document.getElementById("chatInput").value = text;
+    };
+    
+    recog.onerror = function(event) {
+        console.log("Speech error:", event.error);
+        if (event.error === 'not-allowed') {
+            addMessage("bot", "❌ Microphone access denied");
+        }
+        isListening = false;
+        document.getElementById("micBtn").textContent = "🎤";
+        document.getElementById("micBtn").classList.remove("recording");
+        document.getElementById("listeningStatus").style.display = "none";
+    };
+    
+    return recog;
+}
+
+function toggleListening() {
+    if (!recognition) {
+        recognition = initRecognition();
+        if (!recognition) return;
+    }
+    
+    if (isListening) {
+        // Stop listening
+        try {
+            recognition.stop();
+        } catch(e) {
+            console.log("Stop error:", e);
+        }
+    } else {
+        // Start listening
+        try {
+            recognition.start();
+        } catch(e) {
+            console.log("Start error:", e);
+        }
+    }
+}
+
+// ============ COMMON FUNCTIONS ============
+async function sendMessage() {
+    const input = document.getElementById("chatInput");
+    const message = input.value.trim();
+    
+    if (!message) return;
+    
+    addMessage("user", message);
+    input.value = "";
+    
+    // Stop listening if active
+    if (isListening) {
+        try { recognition.stop(); } catch(e) {}
+    }
+    
+    const token = localStorage.getItem("token");
+    if (!token) {
+        addMessage("bot", "⚠️ Please login first.");
+        setTimeout(() => { window.location.href = "../index.html"; }, 2000);
+        return;
+    }
+    
+    addMessage("bot", "Typing...", "typing");
+    
+    try {
+        const response = await fetch(`${CONFIG.BASE_URL}/chat/`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`
+            },
+            body: JSON.stringify({ message: message })
+        });
+        
+        removeTypingIndicator();
+        
+        if (response.status === 401) {
+            addMessage("bot", "⚠️ Session expired. Please login again.");
+            localStorage.removeItem("token");
+            setTimeout(() => { window.location.href = "../index.html"; }, 2000);
+            return;
+        }
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+            const formattedResponse = data.response.replace(/\n/g, '<br>');
+            addMessage("bot", formattedResponse);
+        } else {
+            addMessage("bot", "❌ Error: " + (data.detail || "Something went wrong"));
+        }
+    } catch (error) {
+        removeTypingIndicator();
+        addMessage("bot", "❌ Network error! Make sure backend is running on port 8000");
+    }
+}
+
+function sendQuickMessage(msg) {
+    document.getElementById("chatInput").value = msg;
+    sendMessage();
+}
+
+function addMessage(sender, text, special = null) {
+    const messagesDiv = document.getElementById("chatMessages");
+    const messageDiv = document.createElement("div");
+    messageDiv.className = `message ${sender}-message`;
+    
+    const contentDiv = document.createElement("div");
+    contentDiv.className = "message-content";
+    
+    if (special === "typing") {
+        contentDiv.id = "typingIndicator";
+        contentDiv.innerHTML = "🤖 <em>Typing...</em>";
+    } else {
+        contentDiv.innerHTML = text;
+    }
+    
+    messageDiv.appendChild(contentDiv);
+    messagesDiv.appendChild(messageDiv);
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+}
+
+function removeTypingIndicator() {
+    const typing = document.getElementById("typingIndicator");
+    if (typing) {
+        typing.parentElement.remove();
+    }
+}
+
+window.onload = function() {
+    recognition = initRecognition();
+    const token = localStorage.getItem("token");
+    if (!token) {
+        addMessage("bot", "⚠️ Please login first.");
+        setTimeout(() => { window.location.href = "../index.html"; }, 2000);
+    }
+};
+
+window.onbeforeunload = function() {
+    if (recognition && isListening) {
+        try { recognition.stop(); } catch(e) {}
+    }
+};
+</script>
+
+</body>
+</html>

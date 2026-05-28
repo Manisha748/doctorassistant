@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Doctor AI System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        h3 {
+            color: #764ba2;
+            margin: 20px 0 15px 0;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        button:hover {
+            opacity: 0.9;
+        }
+        hr {
+            margin: 20px 0;
+            border: none;
+            border-top: 1px solid #ddd;
+        }
+        .message {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .error {
+            background: #fee;
+            color: red;
+        }
+        .success {
+            background: #efe;
+            color: green;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🏥 Doctor AI System</h2>
+
+    <!-- Login Section -->
+    <h3>🔐 Login</h3>
+    <div class="form-group">
+        <input type="email" id="email" placeholder="Email">
+    </div>
+    <div class="form-group">
+        <input type="password" id="password" placeholder="Password">
+    </div>
+    <button onclick="login()">Login</button>
+
+    <hr>
+
+    <!-- Signup Section -->
+    <h3>📝 Doctor Signup</h3>
+    
+    <div class="form-group">
+        <label>First Name *</label>
+        <input id="s_first_name" placeholder="First Name">
+    </div>
+    
+    <div class="form-group">
+        <label>Last Name *</label>
+        <input id="s_last_name" placeholder="Last Name">
+    </div>
+    
+    <div class="form-group">
+        <label>Registration Number *</label>
+        <input id="s_registration_number" placeholder="Medical Registration Number">
+    </div>
+    
+    <div class="form-group">
+        <label>Email *</label>
+        <input type="email" id="s_email" placeholder="doctor@example.com">
+    </div>
+    
+    <div class="form-group">
+        <label>Mobile Number (with country code) *</label>
+        <input id="s_mobile" placeholder="+91XXXXXXXXXX">
+    </div>
+    
+    <div class="form-group">
+        <label>Address Line 1</label>
+        <input id="s_address1" placeholder="Street, House No">
+    </div>
+    
+    <div class="form-group">
+        <label>Address Line 2</label>
+        <input id="s_address2" placeholder="Area, Landmark">
+    </div>
+    
+    <div class="form-group">
+        <label>City</label>
+        <input id="s_city" placeholder="City">
+    </div>
+    
+    <div class="form-group">
+        <label>Qualification</label>
+        <input id="s_qualification" placeholder="MBBS, MD, etc.">
+    </div>
+    
+    <div class="form-group">
+        <label>Department</label>
+        <input id="s_department" placeholder="Cardiology, Neurology, etc.">
+    </div>
+    
+    <div class="form-group">
+        <label>Password *</label>
+        <input type="password" id="s_password" placeholder="Password">
+    </div>
+    
+    <div class="form-group">
+        <label>Role</label>
+        <select id="s_role">
+            <option value="doctor">Doctor</option>
+            <option value="admin">Admin</option>
+        </select>
+    </div>
+    
+    <button onclick="signup()">Signup</button>
+    
+    <div id="message" class="message"></div>
+</div>
+
+<script>
+const CONFIG = {
+    BASE_URL: "http://localhost:8000"
+};
+
+async function signup() {
+    const userData = {
+        email: document.getElementById("s_email").value,
+        password: document.getElementById("s_password").value,
+        first_name: document.getElementById("s_first_name").value,
+        last_name: document.getElementById("s_last_name").value,
+        registration_number: document.getElementById("s_registration_number").value,
+        mobile_number: document.getElementById("s_mobile").value,
+        address1: document.getElementById("s_address1").value,
+        address2: document.getElementById("s_address2").value,
+        city: document.getElementById("s_city").value,
+        qualification: document.getElementById("s_qualification").value,
+        department: document.getElementById("s_department").value,
+        role: document.getElementById("s_role").value
+    };
+    
+    // Validation
+    if (!userData.first_name || !userData.last_name || !userData.email || !userData.password) {
+        showMessage("Please fill all required fields!", "error");
+        return;
+    }
+    
+    try {
+        const response = await fetch(`${CONFIG.BASE_URL}/auth/signup`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(userData)
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+            showMessage("✅ Signup successful! Please login.", "success");
+            // Clear form
+            document.querySelectorAll("#s_first_name, #s_last_name, #s_registration_number, #s_email, #s_mobile, #s_address1, #s_address2, #s_city, #s_qualification, #s_department, #s_password").forEach(input => input.value = "");
+        } else {
+            showMessage("❌ Signup failed: " + (data.detail || "Unknown error"), "error");
+        }
+    } catch (error) {
+        showMessage("❌ Network error! Make sure backend is running.", "error");
+    }
+}
+
+async function login() {
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+    
+    if (!email || !password) {
+        showMessage("Please enter email and password!", "error");
+        return;
+    }
+    
+    try {
+        const response = await fetch(`${CONFIG.BASE_URL}/auth/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password })
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok && data.access_token) {
+            localStorage.setItem("token", data.access_token);
+            showMessage("✅ Login successful! Redirecting...", "success");
+            setTimeout(() => {
+                window.location.href = "dashboard.html";
+            }, 1000);
+        } else {
+            showMessage("❌ Login failed: Invalid credentials", "error");
+        }
+    } catch (error) {
+        showMessage("❌ Network error! Make sure backend is running.", "error");
+    }
+}
+
+function showMessage(msg, type) {
+    const msgDiv = document.getElementById("message");
+    msgDiv.textContent = msg;
+    msgDiv.className = `message ${type}`;
+    setTimeout(() => {
+        msgDiv.className = "message";
+        msgDiv.textContent = "";
+    }, 3000);
+}
+</script>
+
+</body>
+</html>

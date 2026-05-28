@@ -1,0 +1,25 @@
+[project]
+name = "backend"
+version = "0.1.0"
+description = "Doctor AI Backend with Voice Support"
+readme = "README.md"
+requires-python = ">=3.11"
+
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+    "sqlalchemy",
+    "psycopg2-binary",
+    "python-dotenv",
+    "python-jose",
+    "passlib[bcrypt,argon2]",
+    "argon2-cffi",
+    "argon2-cffi-bindings",
+    "python-multipart",
+    "email-validator",
+    "google-generativeai",
+    "pgvector",
+    "openai-whisper",
+    "torch==2.0.1",
+    "numpy<2.0",
+]
