@@ -17,6 +17,7 @@ from app.models.base import (
     SoftDeleteMixin
 )
 
+from app.models.user import User 
 
 class Patient(
     Base,
